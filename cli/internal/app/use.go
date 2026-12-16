@@ -88,8 +88,11 @@ func use(ctx context.Context, version, ref string) error {
 	p.Success(p.Muted("Now using ") + p.Link(p.Strong(pack.Title()), pack.GalleryURL()))
 	p.Raw("  " + p.Muted(fmt.Sprintf("%s until %s, then %s", cur.Active.Image,
 		cur.Active.Until.Format("15:04"), next(cur, st.Location()))))
-	agentNote(p)
+	ok := agentNote(p)
 	p.Blank()
+	if !ok {
+		return errQuiet
+	}
 	return nil
 }
 

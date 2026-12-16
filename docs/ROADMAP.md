@@ -187,9 +187,25 @@ hidden `run` for the service.
 - [x] Publish v3.0.0 (2026-10-27): GitHub release (13 archives/packages), Homebrew cask, Scoop manifest; winget PR microsoft/winget-pkgs#462820 waiting on review (CLA signed by Jaiyank; `PrivacyUrl` added on request 2026-12-16)
 - [ ] AUR (`wallpy-bin`): turn on once AUR registrations reopen (closed 2026-10-27); steps in operations.md
 - [ ] Sign and notarize macOS binaries (Apple Developer ID); sign Windows binaries (SmartScreen). Deferred (Jaiyank, 2026-10-27): macOS costs $99/yr; Windows warnings mostly hit browser downloads, not winget/Scoop installs. If Defender false positives show up: SignPath Foundation (free for open source) or Certum's open-source cloud certificate
-- [ ] Run on a real Linux desktop (GNOME, KDE, sway) and a real Windows machine: setters and agent are compile-checked and unit-tested only
+- [ ] Run on a real Linux desktop (GNOME, KDE, sway): setters and agent are compile-checked and unit-tested only. Windows: tested 2026-12-16, see "v3.0.1" below
 - [x] Final PyPI release of the Python CLI (2026-10-27): `wallpy` 2.26.1 (`cli/python/farewell`; 2.26.0 went out first with a new README, replaced to keep the original page under a "moved" note) prints how to move to the new app. Old packs share the new CLI's folder on macOS/Windows and show as broken; not handled (Jaiyank: the Python CLI had almost no users outside Jaiyank's own Windows machine)
 - [x] E2E (2026-10-17, by Jaiyank): upload on the site → approve → install with the CLI → wallpaper changes
+
+### v3.0.1: Windows fixes (from the 2026-12-16 test)
+
+First end-to-end run on a real Windows machine (Windows 11 25H2, Scoop
+3.0.0, one monitor; plan in operations.md "Test the CLI on Windows"). Passed:
+install, first run, location search, get/list/show, use for all three kinds,
+timed changes, pause/resume, update/remove, paths with spaces and accents,
+`check`. Found:
+
+- [x] Background agent on the Run key instead of Task Scheduler (2026-12-16): 3.0.0's root-folder task is read-only to the user who made it (uninstall couldn't delete it and said it had; `use` couldn't recreate it), stopped on battery and after 72 h, and fired at every user's logon. Now `HKCU\…\Run\Wallpy` runs `wallpyw.exe run` (a no-console build shipped next to `wallpy.exe`); doctor reports "turned off in Startup apps" and 3.0.0's leftover task (with the admin command); an agent the old task starts steps aside; `use`/`resume` exit 1 when the agent can't be set up. Scoop manifest moves to `bucket/`
+- [ ] `location auto` on Windows: map the Windows time zone to IANA (CLDR windowsZones); also fixes `location <lat>,<lon>`, which fell back to UTC
+- [ ] Uninstall saves the wallpaper to the real Pictures folder (OneDrive redirects it), replacing older copies
+- [ ] Virtual desktops: Wallpy sets the current one; document it, and try writing every desktop's wallpaper
+- [ ] Small fixes: Windows paths in errors without doubled backslashes; "1 slot"; `show` for an Album says "every 5m · 3 images"; the welcome mentions `browse`
+- [ ] Retest on the Windows laptop: sign out and in, on AC and on battery; `uninstall` leaves nothing behind
+- [ ] Release v3.0.1; delete the old root `wallpy.json` from `siphyshu/scoop-bucket` (needs Jaiyank's OK)
 
 ## Before launch
 

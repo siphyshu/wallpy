@@ -41,7 +41,10 @@ func newDoctor(version string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			checks := []check{wallpaperCheck(), agentCheck(), packCheck(lib, st), locationCheck(st)}
+			checks := []check{wallpaperCheck(), agentCheck(st), packCheck(lib, st), locationCheck(st)}
+			if c, ok := leftoverCheck(); ok {
+				checks = append(checks, c)
+			}
 			if st.Paused {
 				checks = append(checks, check{"Paused", 1, "the wallpaper isn't changing", [2]string{"wallpy resume", "start again"}})
 			}
@@ -105,23 +108,44 @@ func wallpaperCheck() check {
 	return check{"Wallpaper", 0, "set through " + m, [2]string{}}
 }
 
-func agentCheck() check {
+func agentCheck(s *state.State) check {
 	st, err := service.Get()
+	// resume only starts the agent once a pack is chosen.
+	start := [2]string{"wallpy resume", "start it"}
+	if s.Active == "" {
+		start = [2]string{"wallpy use <pack>", "pick a pack and start"}
+	}
 	if err != nil {
-		return check{"Agent", 2, err.Error(), [2]string{"wallpy resume", "start it"}}
+		return check{"Agent", 2, err.Error(), start}
 	}
 	if st.Installed && !service.Current() {
-		return check{"Agent", 2, "set up for a different copy of wallpy", [2]string{"wallpy resume", "point it at this one"}}
+		return check{"Agent", 2, "set up for a different copy of wallpy", [2]string{start[0], "point it at this one"}}
+	}
+	if st.Off {
+		return check{"Agent", 2, "turned off in Startup apps, so it won't start at login",
+			[2]string{"start ms-settings:startupapps", "turn Wallpy back on"}}
 	}
 	switch {
 	case st.Running && st.Installed:
 		return check{"Agent", 0, fmt.Sprintf("running (pid %d), starts at login", st.PID), [2]string{}}
 	case st.Running:
-		return check{"Agent", 1, fmt.Sprintf("running (pid %d), but won't start at login", st.PID), [2]string{"wallpy resume", "start it at login too"}}
+		return check{"Agent", 1, fmt.Sprintf("running (pid %d), but won't start at login", st.PID), [2]string{start[0], "start it at login too"}}
 	case st.Installed:
-		return check{"Agent", 2, "set to start at login, but not running", [2]string{"wallpy resume", "start it now"}}
+		return check{"Agent", 2, "set to start at login, but not running", [2]string{start[0], "start it now"}}
 	}
 	return check{"Agent", 1, "not set up, so the wallpaper won't change on its own", [2]string{"wallpy use <pack>", "pick a pack and start"}}
+}
+
+// leftoverCheck reports what Wallpy couldn't clean up itself: 3.0.0's
+// logon task on Windows, which only an admin can delete. It does no harm
+// meanwhile (an agent it starts steps aside), so it's a notice.
+func leftoverCheck() (check, bool) {
+	st, err := service.Get()
+	if err != nil || st.Leftover == "" {
+		return check{}, false
+	}
+	return check{"Old task", 1, "from Wallpy 3.0.0, which only an admin can remove",
+		[2]string{st.Leftover, "in an admin terminal"}}, true
 }
 
 func packCheck(lib *library.Library, st *state.State) check {

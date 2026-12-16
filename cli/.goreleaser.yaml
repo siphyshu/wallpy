@@ -21,20 +21,49 @@ before:
     - sh -c 'go run ./cmd/wallpy man | gzip -c > manpages/wallpy.1.gz'
 
 builds:
-  - main: ./cmd/wallpy
+  - id: wallpy
+    main: ./cmd/wallpy
     binary: wallpy
     env: [CGO_ENABLED=0] # purego reaches AppKit without cgo, so every target cross-compiles
-    goos: [darwin, linux, windows, freebsd]
+    goos: [darwin, linux, freebsd]
     goarch: [amd64, arm64]
     ignore:
       - { goos: freebsd, goarch: arm64 }
     flags: [-trimpath]
     ldflags: ["-s -w -X main.version={{ .Version }}"]
+  # Windows gets two: wallpy.exe, and wallpyw.exe, the same program without
+  # a console, for the background agent (the Run key starts `wallpyw run`,
+  # so no window flashes up at login).
+  - id: wallpy-windows
+    main: ./cmd/wallpy
+    binary: wallpy
+    env: [CGO_ENABLED=0]
+    goos: [windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+  - id: wallpyw
+    main: ./cmd/wallpy
+    binary: wallpyw
+    env: [CGO_ENABLED=0]
+    goos: [windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -H windowsgui -X main.version={{ .Version }}"]
 
 archives:
-  - formats: [tar.gz]
-    format_overrides:
-      - { goos: windows, formats: [zip] }
+  - id: wallpy
+    ids: [wallpy]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - completions/*
+      - manpages/*
+  - id: windows
+    ids: [wallpy-windows, wallpyw]
+    formats: [zip]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - README.md
@@ -54,7 +83,8 @@ changelog:
     include: ["^feat\\(cli\\)", "^fix\\(cli\\)"]
 
 nfpms:
-  - package_name: wallpy
+  - ids: [wallpy]
+    package_name: wallpy
     homepage: https://wallpy.siphyshu.me
     maintainer: Jaiyank Saxena <siphyshu@gmail.com>
     description: Dynamic wallpapers for your desktop.
@@ -85,13 +115,16 @@ homebrew_casks:
           end
 
 scoops:
-  - repository: { owner: siphyshu, name: scoop-bucket, token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}" }
+  - ids: [windows]
+    repository: { owner: siphyshu, name: scoop-bucket, token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}" }
+    directory: bucket # where Scoop looks; at the root, `scoop bucket list` counts 0 manifests
     homepage: https://wallpy.siphyshu.me
     description: Dynamic wallpapers for your desktop.
     license: MIT
 
 winget:
-  - name: Wallpy
+  - ids: [windows]
+    name: Wallpy
     publisher: siphyshu
     short_description: Dynamic wallpapers for your desktop.
     license: MIT

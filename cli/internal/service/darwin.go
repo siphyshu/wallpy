@@ -73,3 +73,7 @@ func uninstall() error {
 	}
 	return nil
 }
+
+func current(st Status, exe string) bool { return definitionRuns(st.Where, exe) }
+
+func superseded() bool { return false }

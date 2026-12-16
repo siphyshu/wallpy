@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -17,8 +18,8 @@ import (
 	"github.com/siphyshu/wallpy/cli/internal/ui"
 )
 
-// newRun is the background agent. launchd, the autostart entry or Task
-// Scheduler start it; people don't need to.
+// newRun is the background agent. launchd, the autostart entry or the
+// Run key start it; people don't need to.
 func newRun() *cobra.Command {
 	return &cobra.Command{
 		Use:    "run",
@@ -27,6 +28,9 @@ func newRun() *cobra.Command {
 		Args:   cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			hideConsole()
+			if service.Superseded() {
+				return nil
+			}
 			lock, err := service.TryLock()
 			// An agent that's being replaced (uninstall then resume, or an
 			// upgrade on Windows) may still be letting go: wait a little.
@@ -104,19 +108,21 @@ func agentLog() *log.Logger {
 	return log.New(f, "", log.LstdFlags)
 }
 
-// agentNote makes sure the agent runs, and says so in one line.
-func agentNote(p *ui.Printer) {
+// agentNote makes sure the agent runs, and says so in one line. It's
+// false when the agent couldn't be set up (and says why).
+func agentNote(p *ui.Printer) bool {
 	st, err := service.Get()
 	if err == nil && st.Running && service.Current() {
 		p.Raw("  " + p.Faint("Changes happen in the background."))
-		return
+		return true
 	}
 	if err := service.Install(); err != nil {
-		p.Notice("Couldn't start background changes: " + err.Error())
+		p.Fail("Couldn't start background changes: "+strings.TrimSuffix(err.Error(), ".")+".", "")
 		p.Hints([2]string{"wallpy doctor", "find out what's wrong"})
-		return
+		return false
 	}
 	p.Raw("  " + p.Faint("Changes happen in the background from now on, including after you log in."))
+	return true
 }
 
 func newPause() *cobra.Command {
@@ -165,8 +171,11 @@ func newResume() *cobra.Command {
 				return &problem{msg: "Couldn't set the wallpaper: " + sentence(err.Error()), fix: run("Run ", "wallpy doctor", " to see what's wrong."), err: err}
 			}
 			p.Success(fmt.Sprintf("Resumed. Showing %s until %s.", cur.Active.Image, cur.Active.Until.Format("15:04")))
-			agentNote(p)
+			ok := agentNote(p)
 			p.Blank()
+			if !ok {
+				return errQuiet
+			}
 			return nil
 		},
 	}

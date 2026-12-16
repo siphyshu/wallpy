@@ -4,7 +4,8 @@ package app
 
 import "golang.org/x/sys/windows"
 
-// hideConsole hides the console window Task Scheduler opens for the agent.
+// hideConsole hides the console window of an agent started as wallpy.exe
+// (wallpyw.exe has none).
 func hideConsole() {
 	user32 := windows.NewLazySystemDLL("user32.dll")
 	kernel32 := windows.NewLazySystemDLL("kernel32.dll")

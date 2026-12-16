@@ -1,5 +1,6 @@
 // Package service keeps `wallpy run` going in the background: a launchd
-// agent on macOS, an XDG autostart entry on Linux, a logon task on Windows.
+// agent on macOS, an XDG autostart entry on Linux, a Run key entry on
+// Windows.
 // Whichever starts it, the agent holds agent.lock while it runs, so
 // "is it running?" has one answer everywhere.
 package service
@@ -17,7 +18,7 @@ import (
 	"github.com/siphyshu/wallpy/cli/internal/library"
 )
 
-// Label names the agent in launchd and Task Scheduler.
+// Label names the agent in launchd.
 const Label = "me.siphyshu.wallpy"
 
 // Status is what `wallpy doctor` and the home screen report.
@@ -26,6 +27,9 @@ type Status struct {
 	Running   bool   // an agent holds the lock now
 	PID       int    // when running
 	Where     string // where the definition lives
+	Command   string // Windows: what the Run key entry runs
+	Off       bool   // Windows: turned off in Startup apps
+	Leftover  string // Windows: 3.0.0's task is still there; the admin command that removes it
 }
 
 // Get reports the agent's status.
@@ -50,11 +54,17 @@ func Current() bool {
 	if err != nil {
 		return false
 	}
-	def, err := os.ReadFile(st.Where)
-	if err != nil {
-		return true // Windows keeps it in Task Scheduler; assume current
-	}
-	return strings.Contains(string(def), exe)
+	return current(st, exe)
+}
+
+// Superseded is true for an agent another one replaces (Windows: one
+// started by 3.0.0's leftover task). It should exit without doing anything.
+func Superseded() bool { return superseded() }
+
+// startupOff reads Explorer's StartupApproved flag: the first byte is odd
+// when the user turned the app off in Startup apps.
+func startupOff(data []byte) bool {
+	return len(data) > 0 && data[0]&1 == 1
 }
 
 // Install makes the agent start at login, and starts it now.
@@ -153,3 +163,12 @@ func run(name string, args ...string) error {
 	}
 	return nil
 }
+
+// definitionRuns reports whether the agent definition at path runs exe.
+func definitionRuns(path, exe string) bool {
+	def, err := os.ReadFile(path)
+	return err == nil && strings.Contains(string(def), exe)
+}
+
+// command is a Run key value: the quoted program and "run".
+func command(exe string) string { return `"` + exe + `" run` }

@@ -66,6 +66,10 @@ func newUninstall() *cobra.Command {
 			} else {
 				p.Success("No background agent to remove. Your wallpaper stays as it is.")
 			}
+			if after, err := service.Get(); err == nil && after.Leftover != "" {
+				p.Notice("Wallpy 3.0.0's logon task is still there: only an admin can remove it.")
+				p.Raw("  " + p.Muted("In an admin terminal: ") + p.Code(after.Leftover))
+			}
 
 			if deleteData {
 				// The wallpaper on screen lives in a pack: keep a copy outside.
