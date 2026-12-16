@@ -242,10 +242,8 @@ monitor). Check the screen with a screenshot, not just the registry.
    space and a non-ASCII character (e.g. `C:\Users\Public\Wallpy tést`):
    `get` + `use` still set the wallpaper.
 10. **Multiple monitors**, if there are two: both show the image.
-    **Virtual desktops**, if there are two (Win+Ctrl+D): after `use`, switch
-    desktops: does the other one show the new image, now or after
-    restarting Explorer? (An experiment: Wallpy writes every desktop's
-    wallpaper in the registry, but only the current one is sure to change.)
+    **Virtual desktops**, if there are two (Win+Ctrl+D): the current one
+    changes; the others keep their own wallpaper (by design).
 11. **Pack check.** Clone the repo, `wallpy check samples\colour-week` and
     `wallpy check samples\harbour-lights` both pass.
 12. **Uninstall.** `wallpy uninstall`, answering Delete: the Run key entry
