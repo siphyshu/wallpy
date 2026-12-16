@@ -371,6 +371,14 @@ func keepWallpaper(st *state.State, dir, name string) string {
 	if os.MkdirAll(dir, 0o755) != nil || os.WriteFile(keep, data, 0o644) != nil {
 		return ""
 	}
+	// One copy only: drop an earlier one with another extension.
+	if old, err := filepath.Glob(filepath.Join(dir, name+".*")); err == nil {
+		for _, f := range old {
+			if f != keep && strings.TrimSuffix(filepath.Base(f), filepath.Ext(f)) == name {
+				os.Remove(f)
+			}
+		}
+	}
 	if wallpaper.Set(keep) != nil {
 		return ""
 	}

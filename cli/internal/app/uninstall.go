@@ -100,8 +100,12 @@ func newUninstall() *cobra.Command {
 }
 
 // picturesDir is where a saved wallpaper goes: the Pictures folder if
-// there is one, else the home folder.
+// there is one (on Windows wherever it's been moved, e.g. into OneDrive),
+// else the home folder.
 func picturesDir() string {
+	if dir := knownPictures(); dir != "" {
+		return dir
+	}
 	home, _ := os.UserHomeDir()
 	if info, err := os.Stat(filepath.Join(home, "Pictures")); err == nil && info.IsDir() {
 		return filepath.Join(home, "Pictures")
