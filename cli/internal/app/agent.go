@@ -222,9 +222,11 @@ func newStop() *cobra.Command {
 				p.Blank()
 				return nil
 			}
+			st, _ := service.Get()
 			if err := service.Stop(); err != nil {
 				return &problem{msg: "Couldn't stop the background agent: " + sentence(err.Error()), err: err}
 			}
+			agentLog().Printf("stopped by wallpy stop (pid %d)", st.PID)
 			p.Success("Stopped the background agent. Your wallpaper stays as it is.")
 			p.Hints([2]string{"wallpy resume", "start it again"})
 			p.Blank()
