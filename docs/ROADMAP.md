@@ -4,7 +4,7 @@ Where Wallpy is and what's next. **Update this at the end of every piece of
 work** (tick it off, add what you found). Decisions go in
 [decisions.md](decisions.md); how-tos in [operations.md](operations.md).
 
-Last updated: 2026-10-27 (site and CLI v3.0.0 live; favicon done; site feedback and SEO content next)
+Last updated: 2026-12-16 (CLI v3.0.1 released after a Windows end-to-end test; winget waits on the 3.0.0 review)
 
 ## Goal
 
@@ -209,7 +209,8 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 - [ ] After the release: a real `scoop update wallpy` (with `wallpy stop` first, and plain, to see Scoop's refusal) and `winget upgrade`
 - [x] After `wallpy stop`, doctor shows a `!` note, not ✗ (a `stopped` flag in state.json, cleared when an agent starts); "Nothing to stop: the background agent isn't running."
 - [ ] Small things left from the Windows test: with `NO_COLOR` huh's buttons show no focus; the first run's time-zone guess says "New Delhi" where `location auto` says "Kolkata"; "Also matched: Singampunari" for Pune; a `browse` kind filter; help lines padded with spaces
-- [ ] Release v3.0.1; delete the old root `wallpy.json` from `siphyshu/scoop-bucket` (needs Jaiyank's OK)
+- [x] Release v3.0.1 (2026-12-16): GitHub release (14 assets), Homebrew cask, Scoop manifest in `bucket/`, winget manifests on branch `wallpy-3.0.1` (no PR yet, see below)
+- [ ] Delete the old root `wallpy.json` (3.0.0) from `siphyshu/scoop-bucket` (Scoop reads `bucket/` once it exists; needs Jaiyank's OK)
 - [ ] winget: 3.0.0 (#462820) stays in review (Jaiyank, 2026-12-16: new versions of an existing package usually merge within hours). Once it's merged, open the 3.0.1 PR from `siphyshu/winget-pkgs` branch `wallpy-3.0.1` and turn `pull_request.enabled` back on in `.goreleaser.yaml`
 
 ## Before launch
