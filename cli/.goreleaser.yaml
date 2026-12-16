@@ -97,6 +97,7 @@ winget:
     license: MIT
     homepage: https://wallpy.siphyshu.me
     publisher_url: https://github.com/siphyshu
+    privacy_url: https://wallpy.siphyshu.me/privacy # required by winget policy 1.5.1
     package_identifier: siphyshu.Wallpy
     repository:
       owner: siphyshu
