@@ -339,7 +339,7 @@ func newCheck() *cobra.Command {
 			p.Blank()
 			if len(problems) == 0 {
 				p.Success(p.Strong(s.Name) + p.Muted(" follows the pack spec."))
-				p.Raw("  " + p.Faint(fmt.Sprintf("%s · %d slots · %s", engine.Kind(s), len(s.Slot), plural(len(files), "image"))))
+				p.Raw("  " + p.Faint(engine.Kind(s)+" · "+plural(len(s.Slot), "slot")+" · "+plural(len(files), "image")))
 				p.Blank()
 				p.Hints([2]string{"wallpy use " + args[0], "try it as your wallpaper"})
 				p.Blank()

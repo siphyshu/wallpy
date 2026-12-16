@@ -203,7 +203,7 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 - [x] `location auto` on Windows (2026-12-16): the Windows time zone (registry `TimeZoneKeyName`) mapped to IANA through CLDR's windowsZones (`internal/geo/windows_zones.tsv`); also fixes `location <lat>,<lon>`, which fell back to UTC, and the first run's time-zone guess
 - [x] Uninstall saves the wallpaper to the real Pictures folder (2026-12-16): Windows asks for the Pictures known folder (OneDrive moves it); an earlier copy with another extension is replaced, not kept
 - [ ] Virtual desktops: Wallpy sets the current one (documented in cli/README.md, 2026-12-16). Experiment in: every desktop's `VirtualDesktops\Desktops\{id}\Wallpaper` is written too; to check on the laptop whether Explorer picks it up (test plan step 10)
-- [ ] Small fixes: Windows paths in errors without doubled backslashes; "1 slot"; `show` for an Album says "every 5m · 3 images"; the welcome mentions `browse`
+- [x] Small fixes (2026-12-16): Windows paths in errors without doubled backslashes, and `get <folder>` points to `use`; "1 slot"; Albums show "every 5m · 3 images" instead of a start time; the welcome mentions `browse`; doctor suggests `use` before `resume` when no pack is chosen. Left: "Also matched: Singampunari" for Pune, a `browse` kind filter, help lines padded with spaces
 - [ ] Retest on the Windows laptop: sign out and in, on AC and on battery; `uninstall` leaves nothing behind
 - [ ] Release v3.0.1; delete the old root `wallpy.json` from `siphyshu/scoop-bucket` (needs Jaiyank's OK)
 

@@ -114,7 +114,8 @@ func (c *Client) Resolve(ref string) (string, error) {
 		if slugRe.MatchString(ref) {
 			return ref, nil
 		}
-		return "", fmt.Errorf("%q isn't a pack name: names are lowercase letters, digits and dashes", ref)
+		// Quoted by hand: %q would double a Windows path's backslashes.
+		return "", fmt.Errorf("\"%s\" isn't a pack name: names are lowercase letters, digits and dashes", ref)
 	}
 	u, err := url.Parse(ref)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {

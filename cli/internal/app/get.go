@@ -62,6 +62,9 @@ func fetch(ctx context.Context, p *ui.Printer, c *remote.Client, lib *library.Li
 func get(cmd *cobra.Command, p *ui.Printer, c *remote.Client, ref string, force bool) error {
 	slug, err := c.Resolve(ref)
 	if err != nil {
+		if info, statErr := os.Stat(ref); statErr == nil && info.IsDir() {
+			return &problem{msg: sentence(err.Error()), fix: run("To use a pack folder: ", "wallpy use "+ref, ""), err: err}
+		}
 		return &problem{msg: sentence(err.Error()), err: err}
 	}
 	lib, err := library.Open()

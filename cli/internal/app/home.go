@@ -92,6 +92,15 @@ func home(ctx context.Context, version string) error {
 
 // dayList prints the slots of `date`'s day, the current one marked.
 func dayList(p *ui.Printer, s *spec.Schedule, date time.Time, loc *spec.Location, cur *spec.Active) error {
+	if engine.Kind(s) == "Album" { // one slot all day: its rotation says more than its start time
+		row := s.Slot[0].Rotate + " · " + plural(len(s.Slot[0].Images), "image")
+		if cur != nil {
+			p.Raw(p.Accent(ui.SymHint) + " " + p.Strong(row) + "   " + p.Plain(cur.Image))
+		} else {
+			p.Raw("  " + p.Muted(row))
+		}
+		return nil
+	}
 	spans, err := s.Day(date, loc)
 	if err != nil {
 		return err
@@ -160,7 +169,8 @@ func welcome(p *ui.Printer, version string, lib *library.Library) {
 		p.Hints([2]string{"wallpy use " + packs[0].Slug, "make it your wallpaper"})
 	} else {
 		p.Hints(
-			[2]string{"wallpy use <pack>", "install a pack from the gallery and start"},
+			[2]string{"wallpy browse", "find a pack in the gallery"},
+			[2]string{"wallpy use <pack>", "install a pack and start"},
 			[2]string{"wallpy --help", "everything else"},
 		)
 	}
