@@ -204,13 +204,11 @@ func newPause() *cobra.Command {
 }
 
 // newStop is for updating with Scoop or winget, which can't replace a
-// running program; their update notice runs it. Hidden from help: it's
-// not something to reach for day to day (that's pause).
+// running program; their update notice runs it.
 func newStop() *cobra.Command {
 	return &cobra.Command{
-		Use:    "stop",
-		Hidden: true,
-		Short:  "Stop the background agent until you log in again",
+		Use:   "stop",
+		Short: "Stop the background agent until you log in again",
 		Long: "Stop the background agent until you log in again or run wallpy resume.\n" +
 			"Use it before updating Wallpy with Scoop or winget, which can't replace\n" +
 			"a program that's running. To keep the wallpaper as it is instead, use\n" +

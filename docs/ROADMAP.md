@@ -167,7 +167,7 @@ Commands (designed fresh, not copied from the Python CLI): `wallpy` (home),
 `use <pack|url|folder>` (install if needed, switch, set now, start the service
 on first use), `browse`, `show [--at]`, `list`, `get` (alias `download`),
 `update`, `remove`, `location`, `pause`/`resume`, `doctor`, `check <folder>`,
-hidden `run` for the service and `stop` (for Scoop/winget updates).
+`stop` (before Scoop/winget updates), hidden `run` for the service.
 
 - [x] `wallpy get <slug|url>` (2026-10-17): manifest → parallel downloads streamed through SHA-256 + size checks → schedule validated against the files → atomic swap; reinstall reuses verified local files (`--force` repairs); Ctrl-C leaves nothing; downloads counted (`?download=cli`) only after a successful install on the real site. Packs live in `library.Home()` (per-OS data dir, `WALLPY_HOME` overrides)
 - [x] `wallpy` home screen (2026-10-17): active pack, sky strip on real sun times, today's slots with the current one marked, next change
@@ -204,7 +204,7 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 - [x] Uninstall saves the wallpaper to the real Pictures folder (2026-12-16): Windows asks for the Pictures known folder (OneDrive moves it); an earlier copy with another extension is replaced, not kept
 - [x] Virtual desktops (2026-12-16): Wallpy changes the current one (cli/README.md). Writing every desktop's `VirtualDesktops\Desktops\{id}\Wallpaper` was tried and removed: Explorer reads those only when it starts, so other desktops lagged until the next sign-in, and it overwrote the user's own per-desktop wallpapers
 - [x] Small fixes (2026-12-16): Windows paths in errors without doubled backslashes, and `get <folder>` points to `use`; "1 slot"; Albums show "every 5m · 3 images" instead of a start time; the welcome mentions `browse`; doctor suggests `use` before `resume` when no pack is chosen. Left: "Also matched: Singampunari" for Pune, a `browse` kind filter, help lines padded with spaces
-- [x] `wallpy stop` (2026-12-16, hidden from help): ends the agent until the next login or `resume`. Scoop refuses to update or uninstall while the agent runs ("still running"), and winget can't replace a running exe, so their update notice is `wallpy stop; scoop update wallpy; wallpy resume`
+- [x] `wallpy stop` (2026-12-16): ends the agent until the next login or `resume`. Scoop refuses to update or uninstall while the agent runs ("still running"), and winget can't replace a running exe, so their update notice is `wallpy stop; scoop update wallpy; wallpy resume`
 - [ ] Retest on the Windows laptop: sign out and in, on AC and on battery; `uninstall` leaves nothing behind
 - [ ] Release v3.0.1; delete the old root `wallpy.json` from `siphyshu/scoop-bucket` (needs Jaiyank's OK)
 
