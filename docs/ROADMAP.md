@@ -210,8 +210,8 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 - [x] After `wallpy stop`, doctor shows a `!` note, not ✗ (a `stopped` flag in state.json, cleared when an agent starts); "Nothing to stop: the background agent isn't running."
 - [ ] Small things left from the Windows test: with `NO_COLOR` huh's buttons show no focus; the first run's time-zone guess says "New Delhi" where `location auto` says "Kolkata"; "Also matched: Singampunari" for Pune; a `browse` kind filter; help lines padded with spaces
 - [x] Release v3.0.1 (2026-12-16): GitHub release (14 assets), Homebrew cask, Scoop manifest in `bucket/`, winget manifests on branch `wallpy-3.0.1` (no PR yet, see below)
-- [ ] Delete the old root `wallpy.json` (3.0.0) from `siphyshu/scoop-bucket` (Scoop reads `bucket/` once it exists; needs Jaiyank's OK)
-- [ ] winget: 3.0.0 (#462820) stays in review (Jaiyank, 2026-12-16: new versions of an existing package usually merge within hours). Once it's merged, open the 3.0.1 PR from `siphyshu/winget-pkgs` branch `wallpy-3.0.1` and turn `pull_request.enabled` back on in `.goreleaser.yaml`
+- [x] Old root `wallpy.json` (3.0.0) deleted from `siphyshu/scoop-bucket` (2026-12-16); Scoop reads `bucket/`
+- [ ] winget: 3.0.0 (#462820) stays in review (Jaiyank, 2026-12-16: new versions of an existing package usually merge within hours). GitHub emails Jaiyank when it's merged. Then: `gh pr create -R microsoft/winget-pkgs --head siphyshu:wallpy-3.0.1 --base master --title "New version: siphyshu.Wallpy 3.0.1"` (body: what changed; GoReleaser's earlier PR body is the model), check its validation, and turn `pull_request.enabled` back on in `cli/.goreleaser.yaml`
 
 ## Before launch
 
