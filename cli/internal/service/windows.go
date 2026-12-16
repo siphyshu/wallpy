@@ -94,8 +94,10 @@ func current(st Status, exe string) bool {
 	return strings.EqualFold(st.Command, command(agentExe(exe)))
 }
 
-// agentExe is wallpyw.exe next to wallpy.exe when it's there (releases
+// AgentExe is wallpyw.exe next to wallpy.exe when it's there (releases
 // ship both), else wallpy.exe itself (a development build).
+func AgentExe(exe string) string { return agentExe(exe) }
+
 func agentExe(exe string) string {
 	w := filepath.Join(filepath.Dir(exe), "wallpyw.exe")
 	if _, err := os.Stat(w); err == nil {
@@ -105,26 +107,31 @@ func agentExe(exe string) string {
 }
 
 // superseded is true for an agent started as wallpy.exe when wallpyw.exe
-// sits next to it: that's 3.0.0's leftover task, and the Run key's agent
-// does the job instead. Just after an upgrade from 3.0.0 there's no Run
-// key entry yet: add it, and carry on as the agent until the next login.
+// sits next to it and the Run key is set up: that's 3.0.0's leftover
+// task, and the Run key's agent does the job instead.
 func superseded() bool {
 	self, err := os.Executable()
-	if err != nil || !strings.EqualFold(filepath.Base(self), "wallpy.exe") {
+	if err != nil || !strings.EqualFold(filepath.Base(self), "wallpy.exe") || agentExe(self) == self {
 		return false
 	}
-	agent := agentExe(self)
-	if agent == self {
-		return false
+	st, _ := installed()
+	return st.Installed
+}
+
+// migrate moves a 3.0.0 setup over to the Run key: just after the upgrade,
+// the agent restarts into the new version with only the old task there.
+func migrate() {
+	if st, _ := installed(); st.Installed || !legacyTask() {
+		return
 	}
-	if st, _ := installed(); st.Installed {
-		return true
+	exe, err := Executable()
+	if err != nil {
+		return
 	}
 	if k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE); err == nil {
-		k.SetStringValue(valueName, command(agent))
+		k.SetStringValue(valueName, command(agentExe(exe)))
 		k.Close()
 	}
-	return false
 }
 
 // removeLeftover deletes 3.0.0's task as an admin: Windows asks the user

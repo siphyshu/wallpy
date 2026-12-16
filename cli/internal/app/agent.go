@@ -29,6 +29,7 @@ func newRun() *cobra.Command {
 		Args:   cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			hideConsole()
+			service.Migrate()
 			if service.Superseded() {
 				return nil
 			}
@@ -141,7 +142,7 @@ func removeLeftover(p *ui.Printer, ask bool) {
 		p.Notice("Wallpy 3.0.0's logon task is still there: only an admin can remove it.")
 		p.Raw("  " + p.Muted("In an admin terminal: ") + p.Code(st.Leftover))
 	}
-	if !p.Styled() || !ui.Interactive() {
+	if !ui.Interactive() { // a terminal to ask in; colour isn't needed (NO_COLOR)
 		manual()
 		return
 	}

@@ -46,7 +46,7 @@ func newUninstall() *cobra.Command {
 
 			// Decide about the data before changing anything.
 			deleteData := all
-			if !all && !keep && len(packs) > 0 && p.Styled() && ui.Interactive() {
+			if !all && !keep && len(packs) > 0 && ui.Interactive() { // a question needs a terminal, not colour (NO_COLOR)
 				p.Blank()
 				question := fmt.Sprintf("Also delete your %s and settings (%s)?", plural(len(packs), "pack"), ui.Bytes(size))
 				if err := p.Ask(huh.NewConfirm().Title(question).

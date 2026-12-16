@@ -76,4 +76,6 @@ func current(st Status, exe string) bool { return definitionRuns(st.Where, exe) 
 
 func superseded() bool { return false }
 
+func migrate() {}
+
 func removeLeftover() error { return nil }

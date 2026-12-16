@@ -57,6 +57,10 @@ func Current() bool {
 	return current(st, exe)
 }
 
+// Migrate brings an older version's setup up to date (Windows: 3.0.0's
+// task to the Run key). The agent calls it as it starts.
+func Migrate() { migrate() }
+
 // Superseded is true for an agent another one replaces (Windows: one
 // started by 3.0.0's leftover task). It should exit without doing anything.
 func Superseded() bool { return superseded() }
