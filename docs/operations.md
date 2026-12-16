@@ -181,6 +181,61 @@ Supabase + R2, so they stay local.
 - Icons: `app/favicon.ico` (16, 32, 48 px), `app/icon.png` (512), `app/apple-icon.png` (180, on `#111111`), `public/icon-192.png` and `app/manifest.ts`. All come from `public/waves.png`; after changing the logo, run `node scripts/icons.mjs` in `site/` and commit the outputs.
 - After going live: submit `https://wallpy.siphyshu.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools (needs a DNS TXT record to verify the domain).
 
+## Test the CLI on Windows
+
+The Windows setter and agent are compile-checked and unit-tested only. This
+is the end-to-end pass, run by Claude Code (or a person) **on the Windows
+machine, in the logged-in desktop session** (not over SSH: a wallpaper set
+from a non-interactive session doesn't reach the screen). Turn on Remote
+Control so the session on the Mac can message it. Log each step as pass/fail
+with what you saw; for a failure, keep the command, its output and
+`%LOCALAPPDATA%\Wallpy\agent.log`.
+
+Where things live: data in `%LOCALAPPDATA%\Wallpy` (`state.json`, packs,
+`agent.log`); the agent is the Task Scheduler task `Wallpy` (at logon,
+limited rights); the wallpaper is `HKCU\Control Panel\Desktop\Wallpaper`
+(style Fill, every monitor). Check the screen with a screenshot, not just the
+registry.
+
+1. **Install.** `winget install siphyshu.Wallpy` once
+   microsoft/winget-pkgs#462820 is merged, else
+   `scoop bucket add siphyshu https://github.com/siphyshu/scoop-bucket; scoop install wallpy`.
+   Note any SmartScreen or Defender warning (the binary is unsigned).
+   `wallpy --version` says 3.0.0; `wallpy doctor` is all green or says how
+   to fix what isn't.
+2. **First run.** `wallpy` alone: the welcome and next steps read well in
+   Windows Terminal and in the old console (`conhost`); colours and symbols
+   render, no mojibake.
+3. **Location.** `wallpy location` (detected), then `wallpy location "Pune"`
+   (search); sunrise/sunset in `wallpy show <daypack>` match the place.
+4. **Packs.** `wallpy browse`, then `wallpy get` one Daypack, one Weekpack
+   and one Album from the live site. `wallpy list` and `wallpy show <pack>`
+   are right. Re-running `get` is a no-op.
+5. **Use.** `wallpy use <daypack>`: the screen changes at once to the image
+   for now, the registry points into the pack folder, and `schtasks /Query
+   /TN Wallpy` shows the task. Repeat with the Weekpack and the Album.
+6. **Agent.** With the Album on a short interval, watch it change by itself
+   at least twice. Sign out and back in (or reboot): the agent comes back
+   and the right image is showing. No console window flashes up.
+7. **Pause / resume.** `wallpy pause`: no more changes. `wallpy resume`:
+   catches up to the image for now.
+8. **Update / remove.** `wallpy update` (nothing new is fine),
+   `wallpy remove <pack>` on a pack that isn't active.
+9. **Awkward paths.** Run once with `WALLPY_HOME` set to a folder with a
+   space and a non-ASCII character (e.g. `C:\Users\Public\Wallpy tést`):
+   `get` + `use` still set the wallpaper.
+10. **Multiple monitors**, if there are two: both show the image.
+11. **Pack check.** Clone the repo, `wallpy check samples\colour-week` and
+    `wallpy check samples\harbour-lights` both pass.
+12. **Uninstall.** `wallpy uninstall`, answering Delete: the task is gone,
+    the data folder is deleted, and the wallpaper on screen survives (it's
+    copied to Pictures first; check it isn't black after a sign-out). Then
+    `winget uninstall siphyshu.Wallpy` (or `scoop uninstall wallpy`).
+
+When done: tick the Windows half of "Run on a real … Windows machine" in
+`ROADMAP.md` with the date and Windows version, add a ROADMAP item per bug,
+and commit. Fixes go out as a patch release (see "Release the CLI").
+
 ## Releases
 
 - The Python CLI's last version is archived as tag/release `python-v2.25.0`. The Go CLI is versioned from `v3.0.0` (tags `v*`).
