@@ -75,3 +75,5 @@ func uninstall() error {
 func current(st Status, exe string) bool { return definitionRuns(st.Where, exe) }
 
 func superseded() bool { return false }
+
+func removeLeftover() error { return nil }

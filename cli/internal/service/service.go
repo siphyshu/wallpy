@@ -61,6 +61,13 @@ func Current() bool {
 // started by 3.0.0's leftover task). It should exit without doing anything.
 func Superseded() bool { return superseded() }
 
+// RemoveLeftover removes what Status.Leftover reports, asking Windows for
+// an admin's OK (the user clicks Yes). ErrDeclined if they don't.
+func RemoveLeftover() error { return removeLeftover() }
+
+// ErrDeclined means the user said no to the admin prompt.
+var ErrDeclined = errors.New("not allowed")
+
 // startupOff reads Explorer's StartupApproved flag: the first byte is odd
 // when the user turned the app off in Startup apps.
 func startupOff(data []byte) bool {

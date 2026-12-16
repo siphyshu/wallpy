@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -124,6 +125,31 @@ func superseded() bool {
 		k.Close()
 	}
 	return false
+}
+
+// removeLeftover deletes 3.0.0's task as an admin: Windows asks the user
+// (UAC), and only schtasks runs elevated.
+func removeLeftover() error {
+	if !legacyTask() {
+		return nil
+	}
+	verb, _ := windows.UTF16PtrFromString("runas")
+	file, _ := windows.UTF16PtrFromString("schtasks.exe")
+	args, _ := windows.UTF16PtrFromString("/Delete /TN " + taskName + " /F")
+	if err := windows.ShellExecute(0, verb, file, args, nil, windows.SW_HIDE); err != nil {
+		if errors.Is(err, windows.ERROR_CANCELLED) {
+			return ErrDeclined
+		}
+		return err
+	}
+	// schtasks runs on its own once allowed: wait for it.
+	for i := 0; i < 20; i++ {
+		if !legacyTask() {
+			return nil
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	return errors.New("the old task is still there")
 }
 
 // legacyTask reports whether 3.0.0's logon task is still there.

@@ -226,6 +226,9 @@ monitor). Check the screen with a screenshot, not just the registry.
    for now, the registry points into the pack folder, and the Run key has
    `Wallpy`. Repeat with the Weekpack and the Album. `wallpy doctor` is all
    ✓ (a 3.0.0 leftover task shows as a `!` note with its admin command).
+   With a 3.0.0 task left over, `use` asks to remove it: "Not now" prints the
+   command; "Remove" brings up Windows' admin prompt; No there prints the
+   command; Yes removes it (`schtasks /Query /TN Wallpy` fails afterwards).
 6. **Agent.** With the Album, watch it change by itself at least twice. Sign
    out and back in, once on AC and once on battery: the agent comes back
    (`wallpy doctor`, `agent.log`) and the right image is showing. No console

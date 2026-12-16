@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"charm.land/huh/v2"
 	"github.com/spf13/cobra"
 
 	"github.com/siphyshu/wallpy/cli/internal/engine"
@@ -114,6 +115,7 @@ func agentNote(p *ui.Printer) bool {
 	st, err := service.Get()
 	if err == nil && st.Running && service.Current() {
 		p.Raw("  " + p.Faint("Changes happen in the background."))
+		removeLeftover(p, true)
 		return true
 	}
 	if err := service.Install(); err != nil {
@@ -122,7 +124,43 @@ func agentNote(p *ui.Printer) bool {
 		return false
 	}
 	p.Raw("  " + p.Faint("Changes happen in the background from now on, including after you log in."))
+	removeLeftover(p, true)
 	return true
+}
+
+// removeLeftover offers to remove Wallpy 3.0.0's logon task, which only
+// an admin can: Windows asks, the user clicks Yes. Without a terminal to
+// ask in, or if they say no, it shows the command instead. ask puts a
+// question first, so the Windows prompt doesn't come out of nowhere.
+func removeLeftover(p *ui.Printer, ask bool) {
+	st, err := service.Get()
+	if err != nil || st.Leftover == "" {
+		return
+	}
+	manual := func() {
+		p.Notice("Wallpy 3.0.0's logon task is still there: only an admin can remove it.")
+		p.Raw("  " + p.Muted("In an admin terminal: ") + p.Code(st.Leftover))
+	}
+	if !p.Styled() || !ui.Interactive() {
+		manual()
+		return
+	}
+	if ask {
+		yes := true
+		if err := p.Ask(huh.NewConfirm().Title("Remove Wallpy 3.0.0's old logon task?").
+			Description("It's not needed any more. Windows will ask for permission.").
+			Affirmative("Remove").Negative("Not now").Value(&yes)); err != nil || !yes {
+			manual()
+			return
+		}
+	} else {
+		p.Raw("  " + p.Faint("Windows will ask for permission to remove Wallpy 3.0.0's old logon task."))
+	}
+	if err := service.RemoveLeftover(); err != nil {
+		manual()
+		return
+	}
+	p.Success("Removed Wallpy 3.0.0's old logon task.")
 }
 
 func newPause() *cobra.Command {
