@@ -5,8 +5,52 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
+	_ "time/tzdata"
 )
+
+func TestFromWindowsZone(t *testing.T) {
+	for win, want := range map[string]string{
+		"India Standard Time":      "Asia/Kolkata", // CLDR says Asia/Calcutta
+		"W. Europe Standard Time":  "Europe/Berlin",
+		"Pacific Standard Time":    "America/Los_Angeles",
+		"FLE Standard Time":        "Europe/Kyiv",
+		"Nepal Standard Time":      "Asia/Kathmandu",
+		"UTC":                      "Etc/UTC",
+		"Not A Real Standard Time": "",
+	} {
+		if got := FromWindowsZone(win); got != want {
+			t.Errorf("FromWindowsZone(%q) = %q, want %q", win, got, want)
+		}
+	}
+}
+
+// Every zone in the Windows table loads, and every city zone has a city
+// for `wallpy location auto` (a refreshed CLDR table may bring back old
+// names such as Asia/Calcutta).
+func TestWindowsZonesTable(t *testing.T) {
+	n := 0
+	for _, line := range strings.Split(windowsZones, "\n") {
+		_, zone, ok := strings.Cut(line, "\t")
+		if !ok || strings.HasPrefix(line, "#") {
+			continue
+		}
+		n++
+		if _, err := time.LoadLocation(zone); err != nil {
+			t.Errorf("%s: %v", zone, err)
+		}
+		if !strings.HasPrefix(zone, "Etc/") {
+			if _, err := FromZone(zone); err != nil {
+				t.Errorf("%s: %v", zone, err)
+			}
+		}
+	}
+	if n < 130 {
+		t.Errorf("only %d zones in windows_zones.tsv", n)
+	}
+}
 
 func TestFromZone(t *testing.T) {
 	for zone, want := range map[string][3]float64{

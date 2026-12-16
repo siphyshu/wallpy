@@ -28,10 +28,18 @@ import (
 //go:embed zone.tab
 var zoneTab string
 
+// windowsZones maps Windows time zone names to IANA zones (CLDR).
+//
+//go:embed windows_zones.tsv
+var windowsZones string
+
 // SystemZone is the IANA name of this computer's time zone, if it can tell.
 func SystemZone() string {
 	if tz := os.Getenv("TZ"); tz != "" && !strings.HasPrefix(tz, ":/") {
 		return strings.TrimPrefix(tz, ":")
+	}
+	if name := windowsZoneName(); name != "" {
+		return FromWindowsZone(name)
 	}
 	if target, err := os.Readlink("/etc/localtime"); err == nil {
 		if i := strings.Index(target, "zoneinfo/"); i >= 0 {
@@ -40,6 +48,18 @@ func SystemZone() string {
 	}
 	if data, err := os.ReadFile("/etc/timezone"); err == nil { // Debian
 		return strings.TrimSpace(string(data))
+	}
+	return ""
+}
+
+// FromWindowsZone is the IANA zone for a Windows time zone name, such as
+// "India Standard Time" (Asia/Kolkata), or "" if it isn't one.
+func FromWindowsZone(name string) string {
+	sc := bufio.NewScanner(strings.NewReader(windowsZones))
+	for sc.Scan() {
+		if win, zone, ok := strings.Cut(sc.Text(), "\t"); ok && win == name {
+			return zone
+		}
 	}
 	return ""
 }

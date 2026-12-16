@@ -200,7 +200,7 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 `check`. Found:
 
 - [x] Background agent on the Run key instead of Task Scheduler (2026-12-16): 3.0.0's root-folder task is read-only to the user who made it (uninstall couldn't delete it and said it had; `use` couldn't recreate it), stopped on battery and after 72 h, and fired at every user's logon. Now `HKCU\…\Run\Wallpy` runs `wallpyw.exe run` (a no-console build shipped next to `wallpy.exe`); doctor reports "turned off in Startup apps" and 3.0.0's leftover task (with the admin command); an agent the old task starts steps aside; `use`/`resume` exit 1 when the agent can't be set up. Scoop manifest moves to `bucket/`
-- [ ] `location auto` on Windows: map the Windows time zone to IANA (CLDR windowsZones); also fixes `location <lat>,<lon>`, which fell back to UTC
+- [x] `location auto` on Windows (2026-12-16): the Windows time zone (registry `TimeZoneKeyName`) mapped to IANA through CLDR's windowsZones (`internal/geo/windows_zones.tsv`); also fixes `location <lat>,<lon>`, which fell back to UTC, and the first run's time-zone guess
 - [ ] Uninstall saves the wallpaper to the real Pictures folder (OneDrive redirects it), replacing older copies
 - [ ] Virtual desktops: Wallpy sets the current one; document it, and try writing every desktop's wallpaper
 - [ ] Small fixes: Windows paths in errors without doubled backslashes; "1 slot"; `show` for an Album says "every 5m · 3 images"; the welcome mentions `browse`

@@ -107,6 +107,13 @@ most popular packs; its 1600px previews are what older packs were made from.
 from https://download.geonames.org/export/dump/ into a folder, then
 `cd cli/internal/geo && go run gen/main.go <folder>` and run `go test ./internal/geo`.
 
+`internal/geo/windows_zones.tsv` (Windows time zone → IANA, for `location
+auto` on Windows) comes from CLDR's
+[`windowsZones.xml`](https://github.com/unicode-org/cldr/blob/main/common/supplemental/windowsZones.xml):
+the `territory="001"` `mapZone` lines as `name<TAB>zone`, with the old IANA
+names CLDR keeps (Asia/Calcutta and others) replaced by zone.tab's.
+`go test ./internal/geo` fails on any zone without a city.
+
 ## Release the CLI
 
 Config: `cli/.goreleaser.yaml`; it ignores the `python-*` tags (the old CLI's
