@@ -44,15 +44,16 @@ turns that off.
 ## How it works
 
 A small agent (`wallpy run`) sleeps until the next scheduled change and sets
-the wallpaper: a launchd agent on macOS, an XDG autostart entry on Linux, a
-logon task on Windows. Packs and settings live in
+the wallpaper: a launchd agent on macOS, an XDG autostart entry on Linux, an
+entry in the user's Run key on Windows (it runs `wallpyw.exe`, the same
+program without a console window). Packs and settings live in
 `~/Library/Application Support/Wallpy`, `%LOCALAPPDATA%\Wallpy` or
 `~/.local/share/wallpy`.
 
 | | Sets the wallpaper with |
 |---|---|
 | macOS | AppKit (every display; the current Space on each) |
-| Windows | SystemParametersInfo |
+| Windows | SystemParametersInfo (every monitor; the current virtual desktop) |
 | Linux | GNOME, Cinnamon, MATE, KDE Plasma, Xfce, LXQt, sway, Hyprland (swww or hyprpaper), or feh |
 
 ## Develop

@@ -1,0 +1,8 @@
+spec = 2
+name = "Quick Album"
+description = "Three colours, a new one every 5 minutes. For testing."
+
+[[slot]]
+label = "album"
+images = ["one.jpg", "two.jpg", "three.jpg"]
+rotate = "every 5m"

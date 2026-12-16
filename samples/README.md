@@ -1,13 +1,14 @@
 # Sample packs
 
-Two small packs for trying the site's workflows by hand. All images are
-1920×1080 JPGs made by `node samples/make.mjs`; both schedules are spec 2 and
+Small packs for trying the site's workflows and the CLI by hand. All images are
+1920×1080 JPGs made by `node samples/make.mjs`; the schedules are spec 2 and
 pass the reference validator.
 
 | Pack | Template | Images | Schedule |
 |---|---|---|---|
 | `harbour-lights/` | Daypack | dawn, morning, afternoon, sunset, night | dawn → sunrise+1h → noon → sunset−45m → dusk+30m |
 | `colour-week/` | Weekpack | mon … sun | one slot per weekday |
+| `quick-album/` | Album | one, two, three | every 5 minutes (the shortest the spec allows), for watching the CLI's agent |
 
 `harbour-lights/for-new-version/midnight.jpg` is an extra image for testing updates.
 

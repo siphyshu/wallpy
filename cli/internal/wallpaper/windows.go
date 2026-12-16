@@ -3,7 +3,8 @@
 package wallpaper
 
 // Windows: SystemParametersInfo, with "Fill" as the fit (Windows' own
-// default for photos). Applies to every monitor.
+// default for photos). Applies to every monitor, on the current virtual
+// desktop; see virtualDesktops for the others.
 
 import (
 	"fmt"
@@ -36,7 +37,28 @@ func set(path string) error {
 	if ok == 0 {
 		return fmt.Errorf("Windows refused the wallpaper: %w", callErr)
 	}
+	virtualDesktops(path)
 	return nil
+}
+
+// virtualDesktops also records the wallpaper for every virtual desktop
+// (Windows 11 gives each its own). An experiment: Explorer may only read
+// these when it starts, and there's no documented way to apply them now.
+// Best effort, so a failure here never fails the change.
+func virtualDesktops(path string) {
+	const desktops = `Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops\Desktops`
+	k, err := registry.OpenKey(registry.CURRENT_USER, desktops, registry.ENUMERATE_SUB_KEYS)
+	if err != nil {
+		return
+	}
+	ids, _ := k.ReadSubKeyNames(-1)
+	k.Close()
+	for _, id := range ids {
+		if d, err := registry.OpenKey(registry.CURRENT_USER, desktops+`\`+id, registry.SET_VALUE); err == nil {
+			d.SetStringValue("Wallpaper", path)
+			d.Close()
+		}
+	}
 }
 
 func get() (string, error) {

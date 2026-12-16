@@ -199,10 +199,11 @@ with what you saw; for a failure, keep the command, its output and
 `%LOCALAPPDATA%\Wallpy\agent.log`.
 
 Where things live: data in `%LOCALAPPDATA%\Wallpy` (`state.json`, packs,
-`agent.log`); the agent is the Task Scheduler task `Wallpy` (at logon,
-limited rights); the wallpaper is `HKCU\Control Panel\Desktop\Wallpaper`
-(style Fill, every monitor). Check the screen with a screenshot, not just the
-registry.
+`agent.log`); the agent starts from `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+value `Wallpy` = `"…\wallpyw.exe" run` (3.0.0 used a Task Scheduler task
+`Wallpy` instead, which only an admin can delete: `schtasks /Delete /TN Wallpy /F`);
+the wallpaper is `HKCU\Control Panel\Desktop\Wallpaper` (style Fill, every
+monitor). Check the screen with a screenshot, not just the registry.
 
 1. **Install.** `winget install siphyshu.Wallpy` once
    microsoft/winget-pkgs#462820 is merged, else
@@ -213,17 +214,23 @@ registry.
 2. **First run.** `wallpy` alone: the welcome and next steps read well in
    Windows Terminal and in the old console (`conhost`); colours and symbols
    render, no mojibake.
-3. **Location.** `wallpy location` (detected), then `wallpy location "Pune"`
-   (search); sunrise/sunset in `wallpy show <daypack>` match the place.
-4. **Packs.** `wallpy browse`, then `wallpy get` one Daypack, one Weekpack
-   and one Album from the live site. `wallpy list` and `wallpy show <pack>`
-   are right. Re-running `get` is a no-op.
+3. **Location.** `wallpy location auto` (from the Windows time zone), then
+   `wallpy location "Pune"` (search) and `wallpy location 18.52,73.86`;
+   sunrise/sunset in `wallpy show <daypack>` match the place.
+4. **Packs.** `wallpy browse`, then `wallpy get` a Daypack from the live
+   site. `wallpy list` and `wallpy show <pack>` are right. Re-running `get` is
+   a no-op. The gallery may have no Weekpack or Album: use
+   `samples\colour-week` (Weekpack) and `samples\quick-album` (Album, every
+   5 minutes) by folder with `wallpy use` (`get` takes names only).
 5. **Use.** `wallpy use <daypack>`: the screen changes at once to the image
-   for now, the registry points into the pack folder, and `schtasks /Query
-   /TN Wallpy` shows the task. Repeat with the Weekpack and the Album.
-6. **Agent.** With the Album on a short interval, watch it change by itself
-   at least twice. Sign out and back in (or reboot): the agent comes back
-   and the right image is showing. No console window flashes up.
+   for now, the registry points into the pack folder, and the Run key has
+   `Wallpy`. Repeat with the Weekpack and the Album. `wallpy doctor` is all
+   ✓ (a 3.0.0 leftover task shows as a `!` note with its admin command).
+6. **Agent.** With the Album, watch it change by itself at least twice. Sign
+   out and back in, once on AC and once on battery: the agent comes back
+   (`wallpy doctor`, `agent.log`) and the right image is showing. No console
+   window flashes up at login. Turn Wallpy off in Settings › Apps › Startup:
+   doctor says so; turn it back on.
 7. **Pause / resume.** `wallpy pause`: no more changes. `wallpy resume`:
    catches up to the image for now.
 8. **Update / remove.** `wallpy update` (nothing new is fine),
@@ -232,11 +239,16 @@ registry.
    space and a non-ASCII character (e.g. `C:\Users\Public\Wallpy tést`):
    `get` + `use` still set the wallpaper.
 10. **Multiple monitors**, if there are two: both show the image.
+    **Virtual desktops**, if there are two (Win+Ctrl+D): after `use`, switch
+    desktops: does the other one show the new image, now or after
+    restarting Explorer? (An experiment: Wallpy writes every desktop's
+    wallpaper in the registry, but only the current one is sure to change.)
 11. **Pack check.** Clone the repo, `wallpy check samples\colour-week` and
     `wallpy check samples\harbour-lights` both pass.
-12. **Uninstall.** `wallpy uninstall`, answering Delete: the task is gone,
-    the data folder is deleted, and the wallpaper on screen survives (it's
-    copied to Pictures first; check it isn't black after a sign-out). Then
+12. **Uninstall.** `wallpy uninstall`, answering Delete: the Run key entry
+    is gone, no agent is running, the data folder is deleted, and the
+    wallpaper on screen survives (copied to the Pictures folder, which may be
+    in OneDrive; check it isn't black after a sign-out). Then
     `winget uninstall siphyshu.Wallpy` (or `scoop uninstall wallpy`).
 
 When done: tick the Windows half of "Run on a real … Windows machine" in

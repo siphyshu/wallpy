@@ -53,12 +53,12 @@ const days = [
   ['mon', 'Monday', ['#1f4e79', '#4a90c2']], ['tue', 'Tuesday', ['#5b2a86', '#a46bd6']], ['wed', 'Wednesday', ['#1d6b52', '#4fc08d']],
   ['thu', 'Thursday', ['#8a3b12', '#e0893f']], ['fri', 'Friday', ['#7a1f3d', '#e05a87']], ['sat', 'Saturday', ['#7a6a12', '#f0d64a']], ['sun', 'Sunday', ['#2d2d2d', '#8a8a8a']],
 ];
-const weekSvg = (name, [a, b]) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+const weekSvg = (name, [a, b], pack = 'Colour Week') => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
   <rect width="100%" height="100%" fill="url(#g)"/>
   ${Array.from({ length: 9 }, (_, i) => `<circle cx="${200 + i * 210}" cy="${300 + ((i * 137) % 480)}" r="${60 + (i % 4) * 40}" fill="white" opacity="0.06"/>`).join('')}
   <text x="120" y="${H - 140}" font-family="Georgia, serif" font-size="150" fill="white" opacity="0.9">${name}</text>
-  <text x="126" y="${H - 80}" font-family="Helvetica, Arial" font-size="34" fill="white" opacity="0.55">Colour Week</text>
+  <text x="126" y="${H - 80}" font-family="Helvetica, Arial" font-size="34" fill="white" opacity="0.55">${pack}</text>
 </svg>`;
 
 async function save(dir, name, svg) {
@@ -68,6 +68,9 @@ async function save(dir, name, svg) {
 for (const [name, o] of Object.entries(daypack)) await save(`${OUT}/harbour-lights/images`, name, harbour(o));
 for (const [name, o] of Object.entries(extra)) await save(`${OUT}/harbour-lights/for-new-version`, name, harbour(o));
 for (const [id, name, colours] of days) await save(`${OUT}/colour-week/images`, `${id}.jpg`, weekSvg(name, colours));
+// Album: three of the week's colours, changing every 5 minutes (the shortest allowed; for testing the agent).
+const album = [['one', 'One', days[0][2]], ['two', 'Two', days[2][2]], ['three', 'Three', days[4][2]]];
+for (const [id, name, colours] of album) await save(`${OUT}/quick-album/images`, `${id}.jpg`, weekSvg(name, colours, 'Quick Album'));
 
 writeFileSync(`${OUT}/harbour-lights/schedule.toml`, `spec = 2
 name = "Harbour Lights"
@@ -107,4 +110,13 @@ label = "${id}"
 days = ["${id}"]
 images = ["${id}.jpg"]
 `).join('')}`);
+writeFileSync(`${OUT}/quick-album/schedule.toml`, `spec = 2
+name = "Quick Album"
+description = "Three colours, a new one every 5 minutes. For testing."
+
+[[slot]]
+label = "album"
+images = [${album.map(([id]) => `"${id}.jpg"`).join(', ')}]
+rotate = "every 5m"
+`);
 console.log('done');
