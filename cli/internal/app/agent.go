@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -27,12 +28,29 @@ func newRun() *cobra.Command {
 		Short:  "Run the background agent (Wallpy starts this for you)",
 		Hidden: true,
 		Args:   cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		// Every way out is logged: on Windows the agent has no console, so
+		// agent.log is the only place anything it says can be seen.
+		RunE: func(cmd *cobra.Command, _ []string) (err error) {
 			hideConsole()
+			start := time.Now()
+			logger := agentLog()
+			exe, _ := os.Executable()
+			logger.Printf("run: pid %d, parent %d, %s", os.Getpid(), os.Getppid(), exe)
+			defer func() {
+				if r := recover(); r != nil {
+					logger.Printf("run: error: crashed: %v\n%s", r, debug.Stack())
+					panic(r)
+				}
+				if err != nil {
+					logger.Printf("run: error: %v", err)
+				}
+			}()
 			service.Migrate()
 			if service.Superseded() {
+				logger.Printf("run: the agent from the Run key does this job; exiting")
 				return nil
 			}
+			logger.Printf("run: checks took %s", time.Since(start).Round(time.Millisecond))
 			lock, err := service.TryLock()
 			// An agent that's being replaced (uninstall then resume, or an
 			// upgrade on Windows) may still be letting go: wait a little.
@@ -41,13 +59,16 @@ func newRun() *cobra.Command {
 				lock, err = service.TryLock()
 			}
 			if errors.Is(err, service.ErrRunning) {
+				st, _ := service.Get()
+				logger.Printf("run: another agent is running (pid %d, waited %s); exiting", st.PID, time.Since(start).Round(time.Millisecond))
 				return nil // one agent is enough; exiting cleanly stops launchd restarting us
 			}
 			if err != nil {
 				return err
 			}
 			defer lock.Release()
-			return agent(cmd)
+			logger.Printf("run: has the lock after %s", time.Since(start).Round(time.Millisecond))
+			return agent(cmd, logger)
 		},
 	}
 }
@@ -55,8 +76,7 @@ func newRun() *cobra.Command {
 // agent sets the wallpaper whenever the schedule says so: it sleeps until
 // the next change, waking at least once a minute to notice sleep, clock
 // changes and other commands' edits.
-func agent(cmd *cobra.Command) error {
-	logger := agentLog()
+func agent(cmd *cobra.Command, logger *log.Logger) error {
 	logger.Printf("started (pid %d)", os.Getpid())
 	lib, err := library.Open()
 	if err != nil {

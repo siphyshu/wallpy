@@ -3,6 +3,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -27,7 +28,10 @@ func TryLock() (*Lock, error) {
 	ol.Offset = 1 << 20
 	if err := windows.LockFileEx(windows.Handle(f.Fd()), windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, ol); err != nil {
 		f.Close()
-		return nil, ErrRunning
+		if errors.Is(err, windows.ERROR_LOCK_VIOLATION) {
+			return nil, ErrRunning
+		}
+		return nil, fmt.Errorf("couldn't lock %s: %w", lockPath(), err)
 	}
 	f.Truncate(0)
 	fmt.Fprintf(f, "%d\n", os.Getpid())

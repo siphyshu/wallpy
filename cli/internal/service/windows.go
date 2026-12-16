@@ -161,13 +161,22 @@ func removeLeftover() error {
 
 // legacyTask reports whether 3.0.0's logon task is still there.
 func legacyTask() bool {
-	return exec.Command("schtasks", "/Query", "/TN", taskName).Run() == nil
+	return hidden("schtasks", "/Query", "/TN", taskName).Run() == nil
 }
 
 // removeLegacyTask deletes 3.0.0's task if Windows lets us (it usually
 // needs an admin); Status.Leftover reports one that stays.
 func removeLegacyTask() {
 	if legacyTask() {
-		exec.Command("schtasks", "/Delete", "/F", "/TN", taskName).Run()
+		hidden("schtasks", "/Delete", "/F", "/TN", taskName).Run()
 	}
+}
+
+// hidden is a console command run without a window. The agent is
+// wallpyw.exe, which has no console, so Windows would open a new console
+// window for each one, flashing at login.
+func hidden(name string, args ...string) *exec.Cmd {
+	cmd := exec.Command(name, args...)
+	cmd.SysProcAttr = &windows.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
+	return cmd
 }
