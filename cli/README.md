@@ -37,7 +37,6 @@ turns that off.
 | `wallpy list` / `get` / `update` / `remove` | Manage installed packs |
 | `wallpy location [city \| auto \| lat,lon]` | Where you are, for real sunrise and sunset |
 | `wallpy pause` / `resume` | Hold the current wallpaper for a while, then carry on |
-| `wallpy stop` | Stop the background agent until the next login or `resume` (before updating with Scoop or winget) |
 | `wallpy uninstall [--all \| --keep]` | Remove Wallpy from this computer |
 | `wallpy doctor` | Check everything, with a fix for anything wrong |
 | `wallpy check <folder>` | Check a pack you're making against the [pack spec](../spec/README.md) |

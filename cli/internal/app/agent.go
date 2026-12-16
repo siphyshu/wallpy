@@ -203,9 +203,13 @@ func newPause() *cobra.Command {
 	}
 }
 
+// newStop is for updating with Scoop or winget, which can't replace a
+// running program; their update notice runs it. Hidden from help: it's
+// not something to reach for day to day (that's pause).
 func newStop() *cobra.Command {
 	return &cobra.Command{
-		Use:   "stop",
+		Use:    "stop",
+		Hidden: true,
 		Short: "Stop the background agent until you log in again",
 		Long: "Stop the background agent until you log in again or run wallpy resume.\n" +
 			"Use it before updating Wallpy with Scoop or winget, which can't replace\n" +
