@@ -28,6 +28,7 @@ type State struct {
 	Active   string    `json:"active,omitempty"` // slug
 	Place    *Place    `json:"place,omitempty"`
 	Paused   bool      `json:"paused,omitempty"`
+	Stopped  bool      `json:"stopped,omitempty"` // the agent was ended with `wallpy stop`; cleared when one starts
 	LastSet  string    `json:"lastSet,omitempty"` // image path last made the wallpaper
 	LastTime time.Time `json:"lastTime,omitzero"`
 	Welcomed bool      `json:"welcomed,omitempty"` // the first-run setup has been offered

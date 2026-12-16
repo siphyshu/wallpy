@@ -130,6 +130,8 @@ func agentCheck(s *state.State) check {
 		return check{"Agent", 0, fmt.Sprintf("running (pid %d), starts at login", st.PID), [2]string{}}
 	case st.Running:
 		return check{"Agent", 1, fmt.Sprintf("running (pid %d), but won't start at login", st.PID), [2]string{start[0], "start it at login too"}}
+	case st.Installed && s.Stopped:
+		return check{"Agent", 1, "stopped with wallpy stop; starts again at login", [2]string{start[0], "start it now"}}
 	case st.Installed:
 		return check{"Agent", 2, "set to start at login, but not running", [2]string{start[0], "start it now"}}
 	}

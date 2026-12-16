@@ -138,7 +138,11 @@ winget:
       token: "{{ .Env.WINGET_GITHUB_TOKEN }}"
       branch: "wallpy-{{ .Version }}"
       pull_request:
-        enabled: true
+        # Off for 3.0.1 only: the 3.0.0 pull request (#462820) is still in
+        # review, and a second one would be a duplicate new package. Open the
+        # 3.0.1 PR from the wallpy-3.0.1 branch once 3.0.0 is merged, then
+        # turn this back on.
+        enabled: false
         base: { owner: microsoft, name: winget-pkgs, branch: master }
 
 aurs:

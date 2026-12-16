@@ -68,6 +68,7 @@ func newRun() *cobra.Command {
 			}
 			defer lock.Release()
 			logger.Printf("run: has the lock after %s", time.Since(start).Round(time.Millisecond))
+			state.Update(func(s *state.State) { s.Stopped = false })
 			return agent(cmd, logger)
 		},
 	}
@@ -218,7 +219,7 @@ func newStop() *cobra.Command {
 			p := ui.Stdout()
 			p.Blank()
 			if st, err := service.Get(); err == nil && !st.Running {
-				p.Success("The background agent isn't running.")
+				p.Success("Nothing to stop: the background agent isn't running.")
 				p.Blank()
 				return nil
 			}
@@ -227,6 +228,7 @@ func newStop() *cobra.Command {
 				return &problem{msg: "Couldn't stop the background agent: " + sentence(err.Error()), err: err}
 			}
 			agentLog().Printf("stopped by wallpy stop (pid %d)", st.PID)
+			state.Update(func(s *state.State) { s.Stopped = true })
 			p.Success("Stopped the background agent. Your wallpaper stays as it is.")
 			p.Hints([2]string{"wallpy resume", "start it again"})
 			p.Blank()
