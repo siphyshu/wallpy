@@ -35,9 +35,10 @@ func howInstalled() installMethod {
 	case strings.Contains(lower, "/cellar/") || strings.Contains(lower, "/caskroom/") || strings.Contains(lower, "linuxbrew"):
 		return installMethod{"brew upgrade wallpy", "brew uninstall wallpy", "remove it with Homebrew"}
 	case strings.Contains(lower, `\scoop\`):
-		return installMethod{"scoop update wallpy", "scoop uninstall wallpy", "remove it with Scoop"}
+		// Scoop and winget won't replace a running program: stop the agent first.
+		return installMethod{"wallpy stop; scoop update wallpy; wallpy resume", "scoop uninstall wallpy", "remove it with Scoop"}
 	case strings.Contains(lower, `\winget\`):
-		return installMethod{"winget upgrade siphyshu.Wallpy", "winget uninstall siphyshu.Wallpy", "remove it with winget"}
+		return installMethod{"wallpy stop; winget upgrade siphyshu.Wallpy; wallpy resume", "winget uninstall siphyshu.Wallpy", "remove it with winget"}
 	}
 	if runtime.GOOS == "linux" {
 		for _, pm := range []struct {

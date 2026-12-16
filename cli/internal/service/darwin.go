@@ -66,6 +66,10 @@ func install(exe string) error {
 	return run("launchctl", "bootstrap", domain(), plistPath())
 }
 
+// stop unloads the agent, so launchd doesn't restart it; the plist stays,
+// so it loads again at login.
+func stop() { exec.Command("launchctl", "bootout", domain()+"/"+Label).Run() }
+
 func uninstall() error {
 	exec.Command("launchctl", "bootout", domain()+"/"+Label).Run()
 	if err := os.Remove(plistPath()); err != nil && !os.IsNotExist(err) {

@@ -237,7 +237,9 @@ monitor). Check the screen with a screenshot, not just the registry.
 7. **Pause / resume.** `wallpy pause`: no more changes. `wallpy resume`:
    catches up to the image for now.
 8. **Update / remove.** `wallpy update` (nothing new is fine),
-   `wallpy remove <pack>` on a pack that isn't active.
+   `wallpy remove <pack>` on a pack that isn't active. `wallpy stop`: no
+   agent left (`doctor`), wallpaper unchanged; `scoop update wallpy` (or a
+   file swap) now works; `wallpy resume` starts the agent again.
 9. **Awkward paths.** Run once with `WALLPY_HOME` set to a folder with a
    space and a non-ASCII character (e.g. `C:\Users\Public\Wallpy tést`):
    `get` + `use` still set the wallpaper.

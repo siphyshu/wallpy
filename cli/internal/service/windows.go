@@ -180,3 +180,5 @@ func hidden(name string, args ...string) *exec.Cmd {
 	cmd.SysProcAttr = &windows.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
 	return cmd
 }
+
+func stop() {} // the Run key only starts it at login

@@ -79,3 +79,5 @@ func superseded() bool { return false }
 func migrate() {}
 
 func removeLeftover() error { return nil }
+
+func stop() {} // the autostart entry only starts it at login

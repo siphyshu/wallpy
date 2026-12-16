@@ -203,6 +203,34 @@ func newPause() *cobra.Command {
 	}
 }
 
+func newStop() *cobra.Command {
+	return &cobra.Command{
+		Use:   "stop",
+		Short: "Stop the background agent until you log in again",
+		Long: "Stop the background agent until you log in again or run wallpy resume.\n" +
+			"Use it before updating Wallpy with Scoop or winget, which can't replace\n" +
+			"a program that's running. To keep the wallpaper as it is instead, use\n" +
+			"wallpy pause.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			p := ui.Stdout()
+			p.Blank()
+			if st, err := service.Get(); err == nil && !st.Running {
+				p.Success("The background agent isn't running.")
+				p.Blank()
+				return nil
+			}
+			if err := service.Stop(); err != nil {
+				return &problem{msg: "Couldn't stop the background agent: " + sentence(err.Error()), err: err}
+			}
+			p.Success("Stopped the background agent. Your wallpaper stays as it is.")
+			p.Hints([2]string{"wallpy resume", "start it again"})
+			p.Blank()
+			return nil
+		},
+	}
+}
+
 func newResume() *cobra.Command {
 	return &cobra.Command{
 		Use:   "resume",

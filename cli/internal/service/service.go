@@ -92,6 +92,19 @@ func Uninstall() error {
 	if err := uninstall(); err != nil {
 		return err
 	}
+	return kill()
+}
+
+// Stop ends the running agent but leaves it set to start at login (and
+// `wallpy resume` starts it again): so Scoop or winget can replace the
+// program, which they can't while it runs.
+func Stop() error {
+	stop()
+	return kill()
+}
+
+// kill ends the agent holding the lock, if any.
+func kill() error {
 	if pid, running := holder(); running {
 		if p, err := os.FindProcess(pid); err == nil {
 			p.Kill()
