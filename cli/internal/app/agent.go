@@ -210,7 +210,7 @@ func newStop() *cobra.Command {
 	return &cobra.Command{
 		Use:    "stop",
 		Hidden: true,
-		Short: "Stop the background agent until you log in again",
+		Short:  "Stop the background agent until you log in again",
 		Long: "Stop the background agent until you log in again or run wallpy resume.\n" +
 			"Use it before updating Wallpy with Scoop or winget, which can't replace\n" +
 			"a program that's running. To keep the wallpaper as it is instead, use\n" +
