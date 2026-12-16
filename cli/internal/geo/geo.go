@@ -57,7 +57,7 @@ func SystemZone() string {
 func FromWindowsZone(name string) string {
 	sc := bufio.NewScanner(strings.NewReader(windowsZones))
 	for sc.Scan() {
-		if win, zone, ok := strings.Cut(sc.Text(), "\t"); ok && win == name {
+		if win, zone, ok := strings.Cut(strings.TrimSuffix(sc.Text(), "\r"), "\t"); ok && win == name {
 			return zone
 		}
 	}
@@ -68,7 +68,7 @@ func FromWindowsZone(name string) string {
 func FromZone(zone string) (*state.Place, error) {
 	sc := bufio.NewScanner(strings.NewReader(zoneTab))
 	for sc.Scan() {
-		f := strings.Split(sc.Text(), "\t")
+		f := strings.Split(strings.TrimSuffix(sc.Text(), "\r"), "\t")
 		if len(f) < 3 || strings.HasPrefix(f[0], "#") || f[2] != zone {
 			continue
 		}

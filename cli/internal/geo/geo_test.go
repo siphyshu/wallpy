@@ -33,7 +33,7 @@ func TestFromWindowsZone(t *testing.T) {
 func TestWindowsZonesTable(t *testing.T) {
 	n := 0
 	for _, line := range strings.Split(windowsZones, "\n") {
-		_, zone, ok := strings.Cut(line, "\t")
+		_, zone, ok := strings.Cut(strings.TrimSuffix(line, "\r"), "\t")
 		if !ok || strings.HasPrefix(line, "#") {
 			continue
 		}

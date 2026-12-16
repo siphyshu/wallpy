@@ -1,0 +1,3 @@
+# Embedded data: keep LF everywhere (a Windows checkout would add \r to every line).
+zone.tab text eol=lf
+windows_zones.tsv text eol=lf
