@@ -35,7 +35,19 @@ func Execute(ctx context.Context, version string) error {
 	if version != "" {
 		opts = append(opts, fang.WithVersion(version))
 	}
+	if isAgent(os.Args) {
+		// On Windows cobra exits after 5 s ("This is a command line tool…")
+		// when Explorer started the program, as it does everything in the
+		// Run key: the agent would never run at login. The hint stays for
+		// someone double-clicking wallpy.exe.
+		cobra.MousetrapHelpText = ""
+	}
 	return fang.Execute(ctx, newRoot(version), opts...)
+}
+
+// isAgent reports whether the command line runs the background agent.
+func isAgent(args []string) bool {
+	return len(args) > 1 && args[1] == "run"
 }
 
 func newRoot(version string) *cobra.Command {

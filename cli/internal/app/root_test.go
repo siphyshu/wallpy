@@ -11,6 +11,22 @@ import (
 	"github.com/siphyshu/wallpy/cli/internal/ui"
 )
 
+func TestIsAgent(t *testing.T) {
+	for _, c := range []struct {
+		args []string
+		want bool
+	}{
+		{[]string{`C:\wallpy\wallpyw.exe`, "run"}, true},
+		{[]string{"wallpy", "run"}, true},
+		{[]string{"wallpy"}, false},
+		{[]string{"wallpy", "use", "run"}, false},
+	} {
+		if got := isAgent(c.args); got != c.want {
+			t.Errorf("isAgent(%q) = %v, want %v", c.args, got, c.want)
+		}
+	}
+}
+
 func TestExplain(t *testing.T) {
 	var buf bytes.Buffer
 	p := ui.New(&buf, ui.Look{Theme: ui.ThemeFor(true), Now: time.Now(), Sun: ui.FallbackSun})
