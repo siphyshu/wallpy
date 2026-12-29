@@ -205,11 +205,10 @@ value `Wallpy` = `"…\wallpyw.exe" run` (3.0.0 used a Task Scheduler task
 the wallpaper is `HKCU\Control Panel\Desktop\Wallpaper` (style Fill, every
 monitor). Check the screen with a screenshot, not just the registry.
 
-1. **Install.** `winget install siphyshu.Wallpy` once
-   microsoft/winget-pkgs#462820 is merged, else
+1. **Install.** `winget install siphyshu.Wallpy`, or
    `scoop bucket add siphyshu https://github.com/siphyshu/scoop-bucket; scoop install wallpy`.
    Note any SmartScreen or Defender warning (the binary is unsigned).
-   `wallpy --version` says 3.0.0; `wallpy doctor` is all green or says how
+   `wallpy --version` says 3.0.1; `wallpy doctor` is all green or says how
    to fix what isn't.
 2. **First run.** `wallpy` alone: the welcome and next steps read well in
    Windows Terminal and in the old console (`conhost`); colours and symbols

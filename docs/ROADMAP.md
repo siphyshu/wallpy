@@ -4,7 +4,7 @@ Where Wallpy is and what's next. **Update this at the end of every piece of
 work** (tick it off, add what you found). Decisions go in
 [decisions.md](decisions.md); how-tos in [operations.md](operations.md).
 
-Last updated: 2026-12-16 (CLI v3.0.1 released after a Windows end-to-end test; winget waits on the 3.0.0 review)
+Last updated: 2026-12-30 (winget: 3.0.1 live)
 
 ## Goal
 
@@ -209,9 +209,9 @@ timed changes, pause/resume, update/remove, paths with spaces and accents,
 - [ ] After the release: a real `scoop update wallpy` (with `wallpy stop` first, and plain, to see Scoop's refusal) and `winget upgrade`
 - [x] After `wallpy stop`, doctor shows a `!` note, not ✗ (a `stopped` flag in state.json, cleared when an agent starts); "Nothing to stop: the background agent isn't running."
 - [ ] Small things left from the Windows test: with `NO_COLOR` huh's buttons show no focus; the first run's time-zone guess says "New Delhi" where `location auto` says "Kolkata"; "Also matched: Singampunari" for Pune; a `browse` kind filter; help lines padded with spaces
-- [x] Release v3.0.1 (2026-12-16): GitHub release (14 assets), Homebrew cask, Scoop manifest in `bucket/`, winget manifests on branch `wallpy-3.0.1` (no PR yet, see below)
+- [x] Release v3.0.1 (2026-12-16): GitHub release (14 assets), Homebrew cask, Scoop manifest in `bucket/`, winget manifests (merged 2026-12-30, see below)
 - [x] Old root `wallpy.json` (3.0.0) deleted from `siphyshu/scoop-bucket` (2026-12-16); Scoop reads `bucket/`
-- [ ] winget: 3.0.0 (#462820) stays in review (Jaiyank, 2026-12-16: new versions of an existing package usually merge within hours). GitHub emails Jaiyank when it's merged. Then: `gh pr create -R microsoft/winget-pkgs --head siphyshu:wallpy-3.0.1 --base master --title "New version: siphyshu.Wallpy 3.0.1"` (body: what changed; GoReleaser's earlier PR body is the model), check its validation, and turn `pull_request.enabled` back on in `cli/.goreleaser.yaml`
+- [x] winget: 3.0.0 (#462820) merged 2026-12-24; 3.0.1 (#521149) merged 2026-12-30; `pull_request.enabled` back on in `cli/.goreleaser.yaml`, so later releases open their winget PR themselves
 
 ## Before launch
 
